@@ -1,6 +1,45 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { MovieRecord } from '../types/MovieRecord';
 
+const MOVIE_COLUMNS = `
+  id,
+  title,
+  original_title,
+  original_language,
+  overview,
+  release_date,
+  popularity,
+  vote_average,
+  vote_count,
+  poster_path,
+  backdrop_path,
+  runtime_minutes,
+  budget,
+  revenue,
+  collected_at
+`;
+
+/**
+ * Finds a movie by its identifier.
+ */
+export function getMovieById(
+  database: DatabaseSync,
+  id: number,
+): MovieRecord | undefined {
+  return database
+    .prepare(`SELECT ${MOVIE_COLUMNS} FROM movies WHERE id = ?`)
+    .get(id) as MovieRecord | undefined;
+}
+
+/**
+ * Lists all movies ordered by their identifier.
+ */
+export function getMovies(database: DatabaseSync): MovieRecord[] {
+  return database
+    .prepare(`SELECT ${MOVIE_COLUMNS} FROM movies ORDER BY id ASC`)
+    .all() as MovieRecord[];
+}
+
 /**
  * Inserts or updates movies in one transaction.
  */
